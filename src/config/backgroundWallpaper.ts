@@ -1,0 +1,232 @@
+import type { BackgroundWallpaperConfig } from "@/types/backgroundWallpaper";
+
+export const backgroundWallpaper: BackgroundWallpaperConfig = {
+	// 壁纸模式："banner" 横幅壁纸，"fullscreen" 全屏壁纸，"overlay" 覆盖透明，"none" 纯色背景无壁纸
+	mode: "fullscreen",
+	/**
+	 * 背景图片配置
+	 * 图片路径支持三种格式：
+	 * 1. public 目录（以 "/" 开头，不优化）："/assets/images/banner.avif"
+	 * 2. src 目录（不以 "/" 开头，自动优化但会增加构建时间，推荐）："assets/images/banner.avif"
+	 * 3. 远程 URL："https://example.com/banner.jpg"
+	 * 注意：远程URL和public目录的图片不会被优化，请确保图片体积足够小以免影响加载速度
+	 *
+	 * 建议不要替换d1-d6，m1-m6这些默认示例图片，但你可以删除掉节省空间
+	 * 因为以后可能会更换示例图片，导致你自定义的图片被覆盖
+	 * 所以建议使用自己的图片的时候命名为其他名称，不要使用d1-d6，m1-m6这些名称
+	 *
+	 * 如果只使用一张图片或者使用随机图API，推荐直接使用字符串格式：
+	 * desktop: "https://t.alcy.cc/pc",   // 随机图API
+	 * desktop: "assets/images/DesktopWallpaper/d1.avif", // 单张图片
+	 *
+	 * mobile: "https://t.alcy.cc/mp", // 随机图API
+	 * mobile: "assets/images/MobileWallpaper/m1.avif", // 单张图片
+	 *
+	 * 支持配置多张图片（数组），每次刷新页面随机显示一张：
+	 * desktop: [
+	 * "assets/images/DesktopWallpaper/d1.avif",
+	 * "assets/images/DesktopWallpaper/d2.avif",
+	 * ],
+	 *
+	 * mobile:[
+	 *   "assets/images/MobileWallpaper/m1.avif",
+	 *   "assets/images/MobileWallpaper/m2.avif",
+	 * ],
+	 */
+	src: {
+		// 桌面背景图片（支持单张或多张随机）
+		// desktop: "assets/images/DesktopWallpaper/d1.avif",
+		desktop: [
+			"https://unsplash.it/1600/900?random",
+			"https://www.dmoe.cc/random.php",
+			"https://api.isoyu.com/bing_images.php",
+			"https://imgapi.xl0408.top/index.php",
+			"https://tu.ltyuanfang.cn/api/fengjing.php",
+			"https://t.alcy.cc/pc",
+		],
+		// 移动背景图片（支持单张或多张随机）
+		// mobile: "assets/images/MobileWallpaper/m1.avif",
+		mobile: [
+			"https://api.elaina.cat/random/mobile",
+			"https://t.alcy.cc/mp",
+		 "https://unsplash.it/1600/900?random",
+			"https://tu.ltyuanfang.cn/api/fengjing.php",
+			"https://api.isoyu.com/bing_images.php",
+		 "https://api.mmeiblog.cn/phone",
+		],
+	},
+	// 横幅壁纸和全屏壁纸共享配置
+	common: {
+		// 壁纸遮罩暗度，让横幅文字显示更清晰，0-1之间，值越大越暗
+		dimOpacity: 0.2,
+		// 主页横幅文字
+		homeText: {
+			// 是否启用主页横幅文字
+			enable: true,
+			// 主页横幅主标题
+			title: "欢迎来到我的博客",
+			// 主页横幅主标题字体大小
+			titleSize: "4.5rem",
+			// 主页横幅副标题
+			subtitle: [
+				"千里之行，始于足下。 ——老子《道德经》",
+				"最有效的做法，就是去做。",
+				"合抱之木，生于毫末；九层之台，起于累土。 ——《老子》",
+				"天行健，君子以自强不息。 ——《周易》",
+				"有志者，事竟成。 ——范晔《后汉书》",
+				"生活不止眼前的苟且，还有诗和远方的田野。——高晓松",
+				"世界上只有一种真正的英雄主义，那就是在认清生活的真相后依然热爱生活。——罗曼·罗兰",
+				"愿你出走半生，归来仍是少年。",
+				"你不必很厉害才开始，但你必须开始才会很厉害。",
+				"所有命运赠送的礼物，早已在暗中标好了价格。——茨威格",
+				"我们终此一生，就是要摆脱他人的期待，找到真正的自己。——伍绮诗《无声告白》。",
+				"你要做一个不动声色的大人了。不准情绪化，不准偷偷想念，不准回头看。——村上春树",
+				"一个人至少拥有一个梦想，有一个理由去坚强。心若没有栖息的地方，到哪里都是在流浪。——三毛",
+				"我年华虚度，空有一身疲倦。——海子",
+				"要有最朴素的生活，与最遥远的梦想。——海子",
+				"热爱可抵岁月漫长。",
+				"保持热爱，奔赴山海。",
+				"既然选择了远方，便只顾风雨兼程。——汪国真",
+				"我不去想是否能够成功，既然选择了远方，便只顾风雨兼程。——汪国真",
+				"世界上只有一种成功，就是用自己喜欢的方式度过一生。——当年明月",
+				"星光不问赶路人，时光不负有心人。",
+				"孤独是一个人的狂欢，狂欢是一群人的孤独。——泰戈尔",
+				"人类的悲欢并不相通，我只觉得他们吵闹。——鲁迅",
+				"未曾哭过长夜的人，不足以语人生。——歌德",
+				"人生如棋，落子无悔。",
+				"岁月不居，时节如流。——孔融",
+				"从前车马慢，一生只够爱一个人。——木心",
+				"岁月极美，在于它必然的流逝。——三毛",
+				"你若盛开，清风自来。",
+				"心之所向，素履以往；生如逆旅，一苇以航。——七堇年",
+				"人生没有白走的路，每一步都算数。——李宗盛",
+				"成长就是将你的哭声调成静音的过程。",
+				"小时候摔倒了，要看周围有没有人，有就哭，没有就爬起来；长大后摔倒了，也要看周围有没有人，有就爬起来，没有就哭。",
+				"所谓成熟，就是明明该哭该闹，却不言不语地微笑。",
+				"你要悄悄拔尖，然后惊艳所有人。",
+				"热爱可抵岁月漫长，温柔可挡艰难时光。",
+				"愿你以渺小启程，以伟大结束。",
+				"如果你知道去哪，全世界都会为你让路。",
+				"不要因为走得太远，而忘记为什么出发。——纪伯伦",
+				"你的善良，必须有点锋芒。",
+				"有些人一转身就是一辈子。",
+			],
+			// 主页横幅副标题字体大小
+			subtitleSize: "1.5rem",
+			typewriter: {
+				// 是否启用打字机效果
+				// 打字机开启 → 循环显示所有副标题
+				// 打字机关闭 → 每次刷新随机显示一条副标题
+				enable: true,
+				// 打字速度（毫秒）
+				speed: 100,
+				// 删除速度（毫秒）
+				deleteSpeed: 50,
+				// 完全显示后的暂停时间（毫秒）
+				pauseTime: 2000,
+			},
+			// 是否显示标题下方的链接图标
+			linksEnable: true,
+			// 首页横幅标题下方的链接图标（可选，支持 showName 显示文字）
+			// 图标支持 Iconify 格式：fa7-brands:github、fa7-solid:envelope、mdi:rss 等
+			links: [
+				{
+					name: "GitHub",
+					icon: "fa7-brands:github",
+					url: "https://github.com/",
+					showName: true,
+				},
+				{
+					name: "RSS",
+					icon: "fa7-solid:rss",
+					url: "/rss/",
+				},
+			],
+		},
+		// 壁纸轮播配置，横幅壁纸和全屏壁纸共享，仅在配置多张图片时生效
+		carousel: {
+			// 是否启用壁纸轮播；关闭时保持每次刷新随机显示一张
+			enable: true,
+			// 轮播切换间隔（毫秒）
+			interval: 5000,
+			// 过渡效果: 'fade' 渐变 | 'zoom' 缩放 | 'slide' 滑动 | 'kenburns' 旋转木马
+			transitionEffect: "fade",
+		},
+		// 水波纹动画效果配置，开启会影响页面性能，增加内存占用，请根据自己的喜好开启
+		waves: {
+			enable: {
+				// 桌面端是否启用水波纹动画效果
+				desktop: true,
+				// 移动端是否启用水波纹动画效果
+				mobile: true,
+			},
+		},
+		// 渐变过渡效果配置，当水波纹关闭时自动启用，提供壁纸底部到背景色的平滑过渡
+		gradient: {
+			enable: {
+				// 桌面端是否启用渐变过渡
+				desktop: true,
+				// 移动端是否启用渐变过渡
+				mobile: true,
+			},
+			// 渐变高度
+			height: "10%",
+		},
+	},
+	// Banner模式特有配置
+	banner: {
+		// 图片位置
+		// 支持所有CSS object-position值，如: 'top', 'center', 'bottom', 'left top', 'right bottom', '25% 75%', '10px 20px'..
+		// 如果不知道怎么配置百分百之类的配置，推荐直接使用：'center'居中，'top'顶部居中，'bottom' 底部居中，'left'左侧居中，'right'右侧居中
+		position: "0% 20%",
+		// 文章横幅信息："description" 显示描述，"meta" 显示日期、字数和阅读时长
+		postInfo: {
+			mode: "description",
+		},
+		// 导航栏配置
+		navbar: {
+			// 导航栏透明模式："semi" 半透明，"semifull" 动态透明，"none" 纯色不透明
+			transparentMode: "semi",
+			// 毛玻璃模糊度，0 即关闭导航栏的毛玻璃
+			// 注意：导航栏子菜单与浮动面板始终保留毛玻璃，模糊度跟随此项但有最小值
+			blur: 12,
+		},
+	},
+	// 覆盖透明覆盖模式特有配置
+	overlay: {
+		// 层级，确保壁纸在背景层
+		zIndex: -1,
+		// 壁纸透明度
+		opacity: 0.8,
+		// 背景模糊度
+		blur: 10,
+		// 卡片透明度，0-1之间，值越小越透明
+		cardOpacity: 0.6,
+	},
+	// 全屏壁纸模式特有配置
+	// 壁纸模糊度(blur)、卡片透明度(cardOpacity)、层级(zIndex) 复用上方 overlay 模式的配置；
+	// 背景透明度(opacity)不适用（全屏壁纸不透明）；导航栏透明模式由 fullscreen.navbar.transparentMode 控制，脱离 banner 的 navbar 配置
+	fullscreen: {
+		// 布局模式："classic" 经典文档流全屏壁纸，"hero" 固定全屏首屏壁纸
+		layout: "hero",
+		// 图片位置
+		position: "center",
+		// 全屏壁纸模式的导航栏配置
+		navbar: {
+			// 导航栏透明模式："semi" 半透明，"semifull" 动态透明（仅首页顶部透明、下滑玻璃化；非首页均跟卡片半透明）
+			transparentMode: "semifull",
+			// 导航栏毛玻璃模糊度，0 即关闭（玻璃态生效）
+			blur: 12,
+		},
+		// 首页下滑时壁纸模糊渐变开关（从 0 渐变为 overlay.blur 的最大模糊）
+		// 关闭后该设备上全屏壁纸保持清晰（首页与非首页都不模糊），设置面板的模糊度滑块也会隐藏
+		blurRamp: {
+			enable: {
+				// 桌面端是否启用模糊渐变
+				desktop: true,
+				// 移动端是否启用模糊渐变
+				mobile: true,
+			},
+		},
+	},
+};

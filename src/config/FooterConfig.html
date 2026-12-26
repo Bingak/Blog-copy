@@ -1,0 +1,128 @@
+<!-- Vercount 访问统计 · 官网 https://vercount.one · GitHub https://github.com/EvanNotFound/vercount
+     脚本本体已固化到 public/vercount.js（同源加载），上报端点走 Worker 反代 /vercount/api/v2/log，避免大陆直连境外超时 -->
+<script defer src="/vercount.js"></script>
+
+<div class="lb-footer">
+	<!-- 建站时间统计 -->
+	<div class="lb-row">
+		<span class="lb-chip">
+			<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+				aria-hidden="true">
+				<circle cx="12" cy="12" r="10" />
+				<polyline points="12 6 12 12 16 14" />
+			</svg>
+			<span id="site-runtime">本站已存活 ...</span>
+		</span>
+	</div>
+
+	<!-- 备案 & SSL 认证 -->
+	<div class="lb-row lb-meta"></div>
+</div>
+
+<script>
+	(function () {
+		var startTime = new Date("2026-12-26T00:00:00+08:00").getTime();
+		function updateRuntime() {
+			var now = Date.now();
+			var diff = now - startTime;
+			if (diff < 0) diff = 0;
+			var days = Math.floor(diff / (1000 * 60 * 60 * 24));
+			var hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+			var minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+			var seconds = Math.floor((diff % (1000 * 60)) / 1000);
+			document.getElementById("site-runtime").textContent =
+				"已存活 " + days + " 天 " + hours + " 小时 " + minutes + " 分 " + seconds + " 秒";
+		}
+		updateRuntime();
+		setInterval(updateRuntime, 1000);
+	})();
+</script>
+
+<style>
+	/* 页脚美化 · 统一用 lb- 前缀，避免与主题类名冲突。
+	   颜色全部走 currentColor / var(--primary)，亮暗色自动适配 */
+	.lb-footer {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 10px;
+		margin: 14px 0 4px;
+	}
+
+	.lb-row {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		align-items: center;
+		gap: 8px 10px;
+	}
+
+	.lb-chip {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		padding: 5px 14px;
+		border-radius: 999px;
+		font-size: 0.8rem;
+		line-height: 1.4;
+		font-variant-numeric: tabular-nums;
+		color: inherit;
+		background: color-mix(in srgb, currentColor 7%, transparent);
+		border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+		backdrop-filter: blur(8px);
+		-webkit-backdrop-filter: blur(8px);
+		transition: border-color 0.25s, background 0.25s;
+	}
+
+	.lb-chip:hover {
+		border-color: color-mix(in srgb, var(--primary) 55%, transparent);
+	}
+
+	.lb-chip b {
+		font-weight: 600;
+		color: var(--primary);
+	}
+
+	.lb-chip svg {
+		width: 14px;
+		height: 14px;
+		stroke: currentColor;
+		opacity: 0.8;
+		flex: none;
+	}
+
+	.lb-meta {
+		font-size: 0.78rem;
+		opacity: 0.75;
+	}
+
+	.lb-meta a {
+		color: inherit;
+		text-decoration: none;
+		transition: color 0.25s;
+	}
+
+	.lb-meta a:hover {
+		color: var(--primary);
+	}
+
+	.lb-meta img {
+		border-radius: 6px;
+		opacity: 0.85;
+		vertical-align: middle;
+		transition: opacity 0.25s, transform 0.25s;
+	}
+
+	.lb-meta a:hover img {
+		opacity: 1;
+		transform: translateY(-1px);
+	}
+
+	.lb-dot {
+		width: 3px;
+		height: 3px;
+		border-radius: 50%;
+		background: currentColor;
+		opacity: 0.5;
+	}
+</style>

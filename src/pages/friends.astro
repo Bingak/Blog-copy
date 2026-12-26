@@ -1,0 +1,541 @@
+---
+import { getEntry, render } from "astro:content";
+import Comment from "@components/comment/index.astro";
+import Markdown from "@components/common/Markdown.astro";
+import { Icon } from "astro-icon/components";
+import {
+	commentConfig,
+	friendApplyConfig,
+	friendsPageConfig,
+	getEnabledFriends,
+	siteConfig,
+} from "@/config";
+import I18nKey from "@/i18n/i18nKey";
+import { i18n } from "@/i18n/translation";
+import MainGridLayout from "@/layouts/MainGridLayout.astro";
+import "@/styles/pages/common.css";
+import "@/styles/pages/friends.css";
+
+// 检查页面是否启用
+if (!siteConfig.pages.friends) {
+	return Astro.redirect("/404/");
+}
+
+const friendsPost = await getEntry("spec", "friends");
+
+if (!friendsPost) {
+	throw new Error("friends page content not found");
+}
+
+const { Content } = await render(friendsPost);
+
+// 检查评论系统是否启用
+const isCommentEnabled =
+	commentConfig?.type &&
+	commentConfig.type !== "none" &&
+	friendsPageConfig.showComment !== false;
+
+// 使用配置文件中的友链数据，按权重排序
+const items = getEnabledFriends();
+const allTags = [...new Set(items.flatMap((item) => item.tags || []))].sort();
+
+// 申请表单：开关打开且配置了 Turnstile 站点密钥才渲染
+const showApply = friendApplyConfig.enable && !!friendApplyConfig.turnstileSiteKey;
+
+// 页面标题和描述
+const title = friendsPageConfig.title || i18n(I18nKey.friends);
+const description =
+	friendsPageConfig.description || i18n(I18nKey.friendsDescription);
+---
+
+<MainGridLayout title={title} description={description}>
+  <div
+    class="flex w-full rounded-(--radius-large) overflow-hidden relative min-h-32"
+  >
+    <div class="card-base z-10 px-9 py-6 relative w-full">
+      <!-- 页面标题和描述 -->
+      <div class="mb-4">
+        <div class="page-heading">
+          <div class="page-icon" aria-hidden="true">
+            <Icon name="material-symbols:group" />
+          </div>
+          <div>
+            <h2>{title}</h2>
+            {description && <p>{description}</p>}
+          </div>
+          {
+            items.length > 0 && (
+              <button
+                id="friend-random-visit"
+                class="ml-auto flex items-center gap-1.5 px-4 py-2 rounded-full border border-(--line-divider) bg-white/35 dark:bg-black/20 text-neutral-700 dark:text-neutral-200 text-sm font-medium hover:border-(--primary) hover:bg-(--primary)/10 transition-colors cursor-pointer"
+                data-friends={JSON.stringify(items.map((item) => item.siteurl))}
+                aria-label="随机访问一个友链"
+                title="随机访问一个友链"
+              >
+                <Icon name="material-symbols:casino-rounded" class="text-lg text-(--primary)" />
+                随机访问
+              </button>
+            )
+          }
+          {
+            showApply && (
+              <button
+                id="friend-apply-open"
+                class="flex items-center gap-1.5 px-4 py-2 rounded-full bg-(--primary) text-white dark:text-black/70 text-sm font-medium hover:opacity-85 transition-opacity cursor-pointer"
+              >
+                <Icon name="material-symbols:add-link" class="text-lg" />
+                申请友链
+              </button>
+            )
+          }
+        </div>
+      </div>
+
+      <!-- 搜索框 -->
+      {
+        items.length > 0 && (
+          <friend-filter class="mb-6">
+            <div class="relative mb-3">
+              <Icon
+                name="material-symbols:search"
+                class="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500 text-lg pointer-events-none"
+              />
+              <input
+                type="text"
+                data-search
+                placeholder={i18n(I18nKey.searchFriends) || "搜索友链..."}
+                class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-(--line-divider) bg-transparent text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 dark:placeholder-neutral-500 focus:border-(--primary) focus:ring-1 focus:ring-(--primary) outline-none transition-all duration-200 text-sm"
+              />
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button
+                data-tag="all"
+                class="category-pill px-3 py-1.5 rounded-full text-sm font-medium transition-colors duration-200"
+                data-active
+              >
+                {i18n(I18nKey.all)}
+              </button>
+              {allTags.map((tag) => (
+                <button
+                  data-tag={tag}
+                  class="category-pill px-3 py-1.5 rounded-full text-sm font-medium transition-colors duration-200"
+                >
+                  {tag}
+                </button>
+              ))}
+            </div>
+          </friend-filter>
+        )
+      }
+
+      <div class="friends-grid my-4">
+        {
+          items.length === 0 && (
+            <div class="col-span-full flex flex-col items-center justify-center py-12 text-neutral-400 dark:text-neutral-500">
+              <Icon name="material-symbols:group-off-outline" class="text-4xl mb-3" />
+              <div class="text-sm">{i18n(I18nKey.friendsEmpty)}</div>
+            </div>
+          )
+        }
+        {
+          items.map((item) => (
+            <a
+              href={item.siteurl}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-tags={item.tags?.join(",")}
+              class="friend-card group flex items-center gap-3 p-2.5 rounded-xl border border-(--line-divider) hover:border-(--primary) hover:bg-(--card-bg) transition-all duration-300 hover:shadow-lg relative overflow-hidden"
+            >
+              {/* 背景装饰 - 仅悬停显示 */}
+              <div class="absolute inset-0 bg-(--primary) opacity-0 group-hover:opacity-5 transition-opacity duration-300 pointer-events-none" />
+
+              {/* 外部链接图标 - 固定在卡片右上角 */}
+              <Icon
+                name="material-symbols:arrow-outward-rounded"
+                class="absolute top-3 right-3 text-(--primary) text-lg opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300"
+              />
+
+              {/* 头像 */}
+              <div class="relative w-16 h-16 shrink-0 rounded-xl overflow-hidden bg-zinc-100 dark:bg-zinc-800 border border-black/5 dark:border-white/5 group-hover:scale-105 transition-transform duration-300">
+                <img
+                  src={item.imgurl}
+                  alt={item.title}
+                  class="w-full h-full object-cover"
+                />
+              </div>
+
+              {/* 内容 */}
+              <div class="grow min-w-0 flex flex-col justify-center gap-0.5">
+                <div class="font-bold text-base text-neutral-900 dark:text-neutral-100 group-hover:text-(--primary) transition-colors truncate pr-4">
+                  {item.title}
+                </div>
+
+                <div
+                  class="text-sm text-neutral-500 dark:text-neutral-400 line-clamp-1"
+                  title={item.desc}
+                >
+                  {item.desc}
+                </div>
+
+                {/* 标签 */}
+                <div class="flex flex-wrap gap-1 mt-1">
+                  {item.tags && item.tags.length > 0
+                    ? item.tags
+                        .slice(0, 3)
+                        .map((tag) => (
+                          <span class="text-[0.65rem] px-1.5 py-0.5 rounded bg-neutral-100 dark:bg-neutral-800 text-neutral-500 dark:text-neutral-400 transition-colors duration-300">
+                            {tag}
+                          </span>
+                        ))
+                    : null}
+                </div>
+              </div>
+            </a>
+          ))
+        }
+      </div>
+
+      {/* 搜索无结果提示 */}
+      <div class="friends-empty hidden flex-col items-center justify-center py-12 text-neutral-400 dark:text-neutral-500">
+        <Icon name="material-symbols:search-off-rounded" class="text-4xl mb-3" />
+        <div class="text-sm">{i18n(I18nKey.searchNoResults)}</div>
+      </div>
+    </div>
+  </div>
+
+  {friendsPageConfig.showCustomContent !== false && (
+    <div class="mt-4 card-base z-10 px-9 py-6 relative w-full">
+      <Markdown class="">
+        <Content />
+      </Markdown>
+    </div>
+  )}
+
+  <!-- 友链申请弹窗 -->
+  {
+    showApply && (
+      <dialog
+        id="friend-apply-dialog"
+        data-sitekey={friendApplyConfig.turnstileSiteKey}
+        class="card-base m-auto max-h-[85vh] w-[min(92vw,26rem)] overflow-y-auto rounded-(--radius-large) p-6"
+      >
+        <div class="flex items-center justify-between mb-4">
+          <div class="text-lg font-bold text-neutral-900 dark:text-neutral-100">
+            申请友链
+          </div>
+          <button
+            id="friend-apply-close"
+            type="button"
+            aria-label="关闭"
+            class="w-8 h-8 flex items-center justify-center rounded-lg text-neutral-500 dark:text-neutral-400 hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
+          >
+            <Icon name="material-symbols:close" class="text-xl" />
+          </button>
+        </div>
+        <form id="friend-apply-form" class="flex flex-col gap-4">
+          <label class="flex flex-col gap-1.5 text-sm font-semibold text-neutral-800 dark:text-neutral-200">
+            网站名称 <span class="text-red-500">*</span>
+            <input
+              id="fa-title"
+              name="title"
+              type="text"
+              maxlength="40"
+              placeholder="例如：My Blog"
+              required
+              class="font-normal w-full px-4 py-2.5 rounded-xl border border-(--line-divider) bg-transparent text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 dark:placeholder-neutral-500 focus:border-(--primary) focus:ring-1 focus:ring-(--primary) outline-none transition-all duration-200 text-sm"
+            />
+          </label>
+          <label class="flex flex-col gap-1.5 text-sm font-semibold text-neutral-800 dark:text-neutral-200">
+            网站链接 <span class="text-red-500">*</span>
+            <input
+              id="fa-siteurl"
+              name="siteurl"
+              type="url"
+              placeholder="https://example.com"
+              required
+              class="font-normal w-full px-4 py-2.5 rounded-xl border border-(--line-divider) bg-transparent text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 dark:placeholder-neutral-500 focus:border-(--primary) focus:ring-1 focus:ring-(--primary) outline-none transition-all duration-200 text-sm"
+            />
+          </label>
+          <label class="flex flex-col gap-1.5 text-sm font-semibold text-neutral-800 dark:text-neutral-200">
+            头像链接 <span class="text-red-500">*</span>
+            <input
+              id="fa-imgurl"
+              name="imgurl"
+              type="url"
+              placeholder="https://example.com/avatar.jpg"
+              required
+              class="font-normal w-full px-4 py-2.5 rounded-xl border border-(--line-divider) bg-transparent text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 dark:placeholder-neutral-500 focus:border-(--primary) focus:ring-1 focus:ring-(--primary) outline-none transition-all duration-200 text-sm"
+            />
+          </label>
+          <label class="flex flex-col gap-1.5 text-sm font-semibold text-neutral-800 dark:text-neutral-200">
+            网站描述 <span class="text-red-500">*</span>
+            <input
+              id="fa-desc"
+              name="desc"
+              type="text"
+              maxlength="120"
+              placeholder="一句话描述"
+              required
+              class="font-normal w-full px-4 py-2.5 rounded-xl border border-(--line-divider) bg-transparent text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 dark:placeholder-neutral-500 focus:border-(--primary) focus:ring-1 focus:ring-(--primary) outline-none transition-all duration-200 text-sm"
+            />
+          </label>
+          <div id="friend-apply-turnstile" class="flex justify-center"></div>
+          <button
+            id="friend-apply-submit"
+            type="submit"
+            class="w-full py-2.5 rounded-xl bg-(--primary) text-white dark:text-black/70 text-sm font-medium hover:opacity-85 transition-opacity cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            提交申请
+          </button>
+          <p
+            id="friend-apply-status"
+            role="status"
+            class="text-sm text-neutral-500 dark:text-neutral-400 break-all empty:hidden"
+          ></p>
+        </form>
+      </dialog>
+    )
+  }
+
+  <!-- 评论区 -->
+  {isCommentEnabled && (
+    <div class="mt-4">
+      <Comment post={friendsPost} customPath="/friends/" />
+    </div>
+  )}
+
+  <script slot="head" is:inline>
+    if (!customElements.get("friend-filter")) {
+      class FriendFilter extends HTMLElement {
+        selectedTag = "all";
+
+        constructor() {
+          super();
+        }
+
+        connectedCallback() {
+          this.addEventListener("click", this.handleClick);
+          const input = this.querySelector("[data-search]");
+          if (input) {
+            input.addEventListener("input", () => this.applyFilters());
+          }
+        }
+
+        disconnectedCallback() {
+          this.removeEventListener("click", this.handleClick);
+        }
+
+        handleClick(e) {
+          const target = e.target;
+          const button = target.closest("button");
+          if (!button) return;
+
+          this.selectedTag = button.dataset.tag;
+          const filters = this.querySelectorAll("button");
+
+          filters.forEach((f) => {
+            f.removeAttribute("data-active");
+          });
+          button.setAttribute("data-active", "");
+
+          this.applyFilters();
+        }
+
+        applyFilters() {
+          const container = this.closest(".card-base");
+          if (!container) return;
+
+          const input = this.querySelector("[data-search]");
+          const query = (input?.value || "").toLowerCase().trim();
+          const cards = container.querySelectorAll(".friend-card");
+
+          let hasVisible = false;
+
+          cards.forEach((card) => {
+            const cardEl = card;
+            const tags = (cardEl.dataset.tags || "").split(",");
+            const name = (cardEl.querySelector(".font-bold")?.textContent || "").toLowerCase();
+            const desc = (cardEl.querySelector(".line-clamp-1")?.textContent || "").toLowerCase();
+
+            const tagMatch =
+              this.selectedTag === "all" ||
+              (this.selectedTag && tags.includes(this.selectedTag));
+            const searchMatch =
+              !query ||
+              name.includes(query) ||
+              desc.includes(query) ||
+              tags.some((t) => t.toLowerCase().includes(query));
+
+            if (tagMatch && searchMatch) {
+              cardEl.style.display = "";
+              cardEl.classList.add("animate-fade-in-up");
+              hasVisible = true;
+            } else {
+              cardEl.style.display = "none";
+              cardEl.classList.remove("animate-fade-in-up");
+            }
+          });
+
+          const emptyEl = container.querySelector(".friends-empty");
+          if (emptyEl) {
+            emptyEl.classList.toggle("hidden", hasVisible);
+            emptyEl.classList.toggle("flex", !hasVisible);
+          }
+        }
+      }
+      customElements.define("friend-filter", FriendFilter);
+    }
+  </script>
+
+  <script is:inline>
+    (function () {
+      const randomVisitButton = document.getElementById("friend-random-visit");
+      if (randomVisitButton && !randomVisitButton.dataset.bound) {
+        randomVisitButton.dataset.bound = "1";
+        randomVisitButton.addEventListener("click", () => {
+          let friends = [];
+          try {
+            friends = JSON.parse(randomVisitButton.dataset.friends || "[]");
+          } catch {
+            friends = [];
+          }
+          if (friends.length) {
+            const index = Math.floor(Math.random() * friends.length);
+            window.open(friends[index], "_blank", "noopener,noreferrer");
+          }
+        });
+      }
+
+      const dialog = document.getElementById("friend-apply-dialog");
+      if (!dialog || dialog.dataset.bound) return;
+      dialog.dataset.bound = "1";
+
+      const siteKey = dialog.dataset.sitekey || "";
+      const openBtn = document.getElementById("friend-apply-open");
+      const closeBtn = document.getElementById("friend-apply-close");
+      const form = document.getElementById("friend-apply-form");
+      const statusEl = document.getElementById("friend-apply-status");
+      const submitBtn = document.getElementById("friend-apply-submit");
+      const turnstileBox = document.getElementById("friend-apply-turnstile");
+      let widgetId = null;
+      let turnstileToken = "";
+
+      function setStatus(message, kind) {
+        statusEl.textContent = "";
+        statusEl.classList.remove("text-red-500", "text-green-600", "dark:text-green-400");
+        if (!message) return;
+        if (kind === "err") statusEl.classList.add("text-red-500");
+        if (kind === "ok") statusEl.classList.add("text-green-600", "dark:text-green-400");
+        statusEl.appendChild(document.createTextNode(message));
+      }
+
+      function appendLink(url) {
+        const a = document.createElement("a");
+        a.href = url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = "查看 PR";
+        a.className = "underline break-all";
+        statusEl.appendChild(document.createTextNode(" "));
+        statusEl.appendChild(a);
+      }
+
+      function ensureWidget() {
+        if (widgetId !== null || !window.turnstile) return;
+        widgetId = window.turnstile.render(turnstileBox, {
+          sitekey: siteKey,
+          theme: document.documentElement.classList.contains("dark") ? "dark" : "light",
+          callback: (token) => {
+            turnstileToken = token;
+          },
+          "expired-callback": () => {
+            turnstileToken = "";
+          },
+        });
+      }
+
+      function loadTurnstile() {
+        if (window.turnstile) {
+          ensureWidget();
+          return;
+        }
+        window.__turnstileQueue = window.__turnstileQueue || [];
+        window.__turnstileQueue.push(ensureWidget);
+        if (!document.getElementById("cf-turnstile-script")) {
+          window.__turnstileOnload = function () {
+            (window.__turnstileQueue || []).forEach((fn) => fn());
+            window.__turnstileQueue = [];
+          };
+          const script = document.createElement("script");
+          script.id = "cf-turnstile-script";
+          script.src =
+            "https://challenges.cloudflare.com/turnstile/v0/api.js?onload=__turnstileOnload&render=explicit";
+          script.async = true;
+          document.head.appendChild(script);
+        }
+      }
+
+      openBtn?.addEventListener("click", () => {
+        dialog.showModal();
+        loadTurnstile();
+      });
+      closeBtn?.addEventListener("click", () => dialog.close());
+      dialog.addEventListener("click", (e) => {
+        if (e.target === dialog) dialog.close();
+      });
+
+      form?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (!turnstileToken) {
+          setStatus("请先完成人机验证喵", "err");
+          return;
+        }
+        const payload = {
+          title: document.getElementById("fa-title").value.trim(),
+          siteurl: document.getElementById("fa-siteurl").value.trim(),
+          imgurl: document.getElementById("fa-imgurl").value.trim(),
+          desc: document.getElementById("fa-desc").value.trim(),
+          "cf-turnstile-response": turnstileToken,
+        };
+        submitBtn.disabled = true;
+        setStatus("提交中…");
+        fetch("/api/friend-apply", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(payload),
+        })
+          .then((res) =>
+            res.json().then((data) => ({ res, data })).catch(() => ({ res, data: {} })),
+          )
+          .then(({ res, data }) => {
+            if (data.ok) {
+              setStatus("申请已提交，等站长合并后就上线：", "ok");
+              if (data.url) appendLink(data.url);
+              form.reset();
+            } else {
+              setStatus(data.message || `提交失败（${res.status}）`, "err");
+            }
+            if (!data.ok && widgetId !== null && window.turnstile) {
+              window.turnstile.reset(widgetId);
+              turnstileToken = "";
+            }
+          })
+          .catch(() => setStatus("网络错误，请稍后再试", "err"))
+          .finally(() => {
+            submitBtn.disabled = false;
+          });
+      });
+    })();
+  </script>
+
+  <style is:global>
+    #friend-apply-dialog {
+      border: none;
+    }
+
+    #friend-apply-dialog::backdrop {
+      background: rgb(0 0 0 / 0.55);
+      backdrop-filter: blur(2px);
+    }
+  </style>
+</MainGridLayout>
