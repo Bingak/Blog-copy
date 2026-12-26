@@ -41,7 +41,7 @@
  *
  * 可用环境变量：
  *   GITHUB_TOKEN   建议用 wrangler secret put GITHUB_TOKEN 写入；缺省则匿名请求（60 次/小时/边缘 IP）
- *   GITHUB_REPO    目标仓库，默认 Bingak/Lonely-blog（客户端不允许覆盖，避免变成公开代理）
+ *   GITHUB_REPO    目标仓库，默认 Bingak/Blog-copy（客户端不允许覆盖，避免变成公开代理）
  *   GITHUB_BRANCH  默认分支，默认 main；客户端可用 ?sha= 指定同一仓库的其它分支/引用
  *   FRIEND_APPLY_GITHUB_TOKEN   友链申请专用 token，需 Contents 读写 + Pull requests 读写；与只读的 GITHUB_TOKEN 分开
  *   UMAMI_UPSTREAM   Umami 反代的上游，默认 https://cloud.umami.is；换成自建实例时改这里即可，前端不用动
@@ -547,7 +547,7 @@ async function handleBangumiApi(request, env, ctx, url) {
 			headers: {
 				Accept: "application/json",
 				// Bangumi 要求客户端以可识别 UA 自报家门
-				"User-Agent": "Bingak/Lonely-blog (Cloudflare Worker proxy)",
+				"User-Agent": "Bingak/Blog-copy (Cloudflare Worker proxy)",
 			},
 		});
 		if (!upstream.ok) return upstream;
@@ -573,7 +573,7 @@ function handleBangumiPic(request, env, ctx, url) {
 	const upstreamUrl = `${BANGUMI_PIC}${rest}${url.search}`;
 	return withCache(request, ctx, BANGUMI_PIC_TTL, () =>
 		fetch(upstreamUrl, {
-			headers: { "User-Agent": "Bingak/Lonely-blog (Cloudflare Worker proxy)" },
+			headers: { "User-Agent": "Bingak/Blog-copy (Cloudflare Worker proxy)" },
 		}),
 	);
 }

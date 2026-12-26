@@ -1,5 +1,5 @@
 {
-	"name": "lonely-blog",
+	"name": "blog-copy",
 	// Worker 入口：处理 /api/commits 代理（服务端带 GitHub token），其余请求透传静态资源
 	"main": "worker/index.js",
 	"compatibility_date": "2025-01-01",
