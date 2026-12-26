@@ -17,11 +17,13 @@
 |------|------|
 | 安装依赖 | `pnpm install` |
 | 本地开发 | `pnpm dev` |
-| 构建 | `CF_WORKERS=1 pnpm build`（Windows：`set CF_WORKERS=1` 后再构建） |
+| 构建 | `pnpm build`（纯静态产物，供 Cloudflare Assets 使用） |
 | 预览构建产物 | `pnpm preview` |
 | 新建文章 | `pnpm new-post <filename>` |
 
-`pnpm build` 会依次生成 GitHub 卡片数据、LQIP 占位、Astro 产物、字体子集与 Pagefind 索引，输出到 `dist/`。
+`pnpm build` 会依次生成 GitHub 卡片数据、LQIP 占位、Astro 产物、字体子集与 Pagefind 索引，输出到 `dist/`（`dist/index.html` 位于根目录，供 `wrangler.jsonc` 的 `assets.directory: "./dist"` 直接使用）。
+
+> `CF_WORKERS=1 pnpm build` 会启用 `@astrojs/cloudflare` 适配器，产物变为 `dist/client` + `dist/server`，仅用于需要 Astro SSR 的场景；本站使用自定义 `worker/index.js` + 纯静态产物，部署时不要设置 `CF_WORKERS`。
 
 ## 目录结构
 
@@ -56,7 +58,6 @@
 ## Cloudflare 部署
 
 ```bash
-set CF_WORKERS=1
 pnpm install
 pnpm build
 npx wrangler deploy
@@ -85,6 +86,8 @@ npx wrangler deploy
 |------|------|
 | `CF_WORKERS=1` | 启用 `@astrojs/cloudflare` 适配器 |
 | `PUBLIC_TURNSTILE_SITE_KEY` | Turnstile Site Key（公开值，写入 `.env` 后构建） |
+
+> `CF_WORKERS` 仅为可选的 Astro 适配器开关，正常部署不需要设置。
 
 一条命令写入全部密钥（示例）：
 
